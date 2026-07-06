@@ -1,5 +1,6 @@
 package org.integrityforge.resource;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.transaction.Transactional;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.*;
@@ -14,6 +15,8 @@ import java.util.*;
 @Consumes(MediaType.APPLICATION_JSON)
 public class AcademicInsightsResource {
 
+    private static final ObjectMapper mapper = new ObjectMapper();
+
     public static class AcademicInsightDto {
         public Object id;
         public String clerkId;
@@ -21,6 +24,24 @@ public class AcademicInsightsResource {
         public Object papers;
         public Object analysis;
         public String createdAt;
+    }
+
+    private static Object parseJson(String json, Class<?> type) {
+        if (json == null) return null;
+        try {
+            return mapper.readValue(json, type);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private static String toJson(Object obj) {
+        if (obj == null) return null;
+        try {
+            return mapper.writeValueAsString(obj);
+        } catch (Exception e) {
+            return null;
+        }
     }
 
     @GET
@@ -46,9 +67,9 @@ public class AcademicInsightsResource {
             dto.id = r.id;
             dto.clerkId = r.clerkId;
             dto.projectName = r.projectName;
-            dto.papers = r.papers;
+            dto.papers = parseJson(r.papers, List.class);
 
-            Map<String, Object> analyses = (Map<String, Object>) r.analyses;
+            Map<String, Object> analyses = (Map<String, Object>) parseJson(r.analyses, Map.class);
             Object analysis = (analyses != null) ? analyses.get("academicInsights") : null;
             if (analysis == null) {
                 analysis = Map.of(
@@ -118,20 +139,20 @@ public class AcademicInsightsResource {
         ResearchProject project = new ResearchProject();
         project.clerkId = clerkId;
         project.projectName = projectName;
-        project.papers = papersWithId;
-        project.sharedKnowledge = pipelineResult.get("sharedKnowledge");
-        project.analyses = pipelineResult.get("analyses");
-        project.analysisVersions = pipelineResult.get("analysisVersions");
-        project.diagnostics = pipelineResult.get("diagnostics");
+        project.papers = toJson(papersWithId);
+        project.sharedKnowledge = toJson(pipelineResult.get("sharedKnowledge"));
+        project.analyses = toJson(pipelineResult.get("analyses"));
+        project.analysisVersions = toJson(pipelineResult.get("analysisVersions"));
+        project.diagnostics = toJson(pipelineResult.get("diagnostics"));
         project.persist();
 
         AcademicInsightDto responsePayload = new AcademicInsightDto();
         responsePayload.id = project.id;
         responsePayload.clerkId = project.clerkId;
         responsePayload.projectName = project.projectName;
-        responsePayload.papers = project.papers;
+        responsePayload.papers = papersWithId;
 
-        Map<String, Object> analyses = (Map<String, Object>) project.analyses;
+        Map<String, Object> analyses = (Map<String, Object>) pipelineResult.get("analyses");
         Object analysis = (analyses != null) ? analyses.get("academicInsights") : null;
         if (analysis == null) {
             analysis = Map.of(
@@ -157,9 +178,9 @@ public class AcademicInsightsResource {
             dto.id = unifiedRow.id;
             dto.clerkId = unifiedRow.clerkId;
             dto.projectName = unifiedRow.projectName;
-            dto.papers = unifiedRow.papers;
+            dto.papers = parseJson(unifiedRow.papers, List.class);
 
-            Map<String, Object> analyses = (Map<String, Object>) unifiedRow.analyses;
+            Map<String, Object> analyses = (Map<String, Object>) parseJson(unifiedRow.analyses, Map.class);
             Object analysis = (analyses != null) ? analyses.get("academicInsights") : null;
             if (analysis == null) {
                 analysis = Map.of(
@@ -201,9 +222,9 @@ public class AcademicInsightsResource {
             dto.id = unifiedRow.id;
             dto.clerkId = unifiedRow.clerkId;
             dto.projectName = unifiedRow.projectName;
-            dto.papers = unifiedRow.papers;
+            dto.papers = parseJson(unifiedRow.papers, List.class);
 
-            Map<String, Object> analyses = (Map<String, Object>) unifiedRow.analyses;
+            Map<String, Object> analyses = (Map<String, Object>) parseJson(unifiedRow.analyses, Map.class);
             Object analysis = (analyses != null) ? analyses.get("academicInsights") : null;
             if (analysis == null) {
                 analysis = Map.of(

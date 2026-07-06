@@ -1,5 +1,6 @@
 package org.integrityforge.resource;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.transaction.Transactional;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.*;
@@ -15,6 +16,8 @@ import java.util.ArrayList;
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 public class ResearchProjectsResource {
+
+    private static final ObjectMapper mapper = new ObjectMapper();
 
     @GET
     public List<ResearchProject> list(@Context SecurityContext securityContext) {
@@ -68,11 +71,15 @@ public class ResearchProjectsResource {
         ResearchProject project = new ResearchProject();
         project.clerkId = clerkId;
         project.projectName = projectName;
-        project.papers = papersWithId;
-        project.sharedKnowledge = pipelineResult.get("sharedKnowledge");
-        project.analyses = pipelineResult.get("analyses");
-        project.analysisVersions = pipelineResult.get("analysisVersions");
-        project.diagnostics = pipelineResult.get("diagnostics");
+        try {
+            project.papers = mapper.writeValueAsString(papersWithId);
+            project.sharedKnowledge = mapper.writeValueAsString(pipelineResult.getOrDefault("sharedKnowledge", Map.of()));
+            project.analyses = mapper.writeValueAsString(pipelineResult.getOrDefault("analyses", List.of()));
+            project.analysisVersions = mapper.writeValueAsString(pipelineResult.getOrDefault("analysisVersions", List.of()));
+            project.diagnostics = mapper.writeValueAsString(pipelineResult.getOrDefault("diagnostics", Map.of()));
+        } catch (Exception e) {
+            return Response.serverError().entity(Map.of("error", "Failed to serialize pipeline result")).build();
+        }
         project.persist();
 
         return Response.status(Response.Status.CREATED).entity(project).build();
