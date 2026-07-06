@@ -1,0 +1,10 @@
+{
+  "name": "@workspace/api-server",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "C:\\Users\\ardia\\Downloads\\apache-maven-3.9.6\\bin\\mvn.cmd quarkus:dev",
+    "build": "C:\\Users\\ardia\\Downloads\\apache-maven-3.9.6\\bin\\mvn.cmd package",
+    "start": "java -jar target/quarkus-app/quarkus-run.jar"
+  }
+}
